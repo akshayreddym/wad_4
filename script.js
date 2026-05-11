@@ -64,23 +64,41 @@ async function fetchWeather() {
   let city =
     document.getElementById("city").value;
 
-  const response = await fetch(
+  try {
 
-    `https://goweather.herokuapp.com/weather/${city}`
+    const response = await fetch(
 
-  );
+      `https://wttr.in/${city}?format=j1`
 
-  const data = await response.json();
+    );
 
-  document.getElementById("temp")
-    .innerHTML =
-    "Temperature : " + data.temperature;
+    const data = await response.json();
 
-  document.getElementById("wind")
-    .innerHTML =
-    "Wind : " + data.wind;
+    let temp =
+      Number(
+        data.current_condition[0].temp_C
+      );
 
-  createChart();
+    let wind =
+      data.current_condition[0].windspeedKmph;
+
+    document.getElementById("temp")
+      .innerHTML =
+      "Temperature : " + temp + " °C";
+
+    document.getElementById("wind")
+      .innerHTML =
+      "Wind : " + wind + " km/h";
+
+    createChart(temp);
+
+  }
+
+  catch(error) {
+
+    alert("Error Fetching Weather");
+
+  }
 
 }
 
@@ -89,7 +107,7 @@ async function fetchWeather() {
 // Chart.js Graph
 // ==========================================
 
-function createChart() {
+function createChart(temp) {
 
   const ctx =
     document.getElementById("weatherChart");
@@ -112,7 +130,12 @@ function createChart() {
         {
           label: "Temperature",
 
-          data: [22, 28, 25, 20],
+          data: [
+            temp - 2,
+            temp,
+            temp - 1,
+            temp - 3
+          ],
 
           borderWidth: 2
         }
